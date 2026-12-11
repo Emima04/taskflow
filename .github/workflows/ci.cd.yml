@@ -13,6 +13,8 @@ permissions:
   contents: read
 
 jobs:
+
+  # CI - Build and validate the application
   build:
     name: Build TaskFlow
     runs-on: ubuntu-latest
@@ -33,6 +35,7 @@ jobs:
       - name: Build Application
         run: npm run build
 
+  # CD - Deploy the application to Vercel
   deploy:
     name: Deploy to Vercel
     needs: build
@@ -42,6 +45,7 @@ jobs:
     env:
       VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
       VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
 
     steps:
       - name: Checkout Repository
@@ -60,10 +64,10 @@ jobs:
         run: npm install --global vercel
 
       - name: Pull Vercel Project Settings
-        run: vercel pull --yes --environment=production --token=${{ secrets.VERCEL_TOKEN }}
+        run: vercel pull --yes --environment=production --token="$VERCEL_TOKEN"
 
       - name: Build for Production
-        run: vercel build --prod --token=${{ secrets.VERCEL_TOKEN }}
+        run: vercel build --prod --token="$VERCEL_TOKEN"
 
       - name: Deploy to Vercel
-        run: vercel deploy --prebuilt --prod --token=${{ secrets.VERCEL_TOKEN }}
+        run: vercel deploy --prebuilt --prod --token="$VERCEL_TOKEN"
